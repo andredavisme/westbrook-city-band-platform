@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact — Westbrook City Band</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <header class="header">
+    <div class="logo"><a href="index.html"><img src="assets/logo-placeholder.svg" alt="WCB Logo"></a></div>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="events.html">Events</a>
+      <a href="media.html">Media</a>
+      <a href="donate.html">Donate</a>
+      <a href="store.html">Store</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+    <a href="login.html" class="btn-primary">Member Login</a>
+  </header>
+
+  <section style="max-width:600px;margin:0 auto;">
+    <h2>Contact Us</h2>
+    <div id="form-message"></div>
+    <form id="contact-form">
+      <label for="name">Name</label>
+      <input type="text" id="name" required placeholder="Your full name">
+
+      <label for="email">Email</label>
+      <input type="email" id="email" required placeholder="your@email.com">
+
+      <label for="message">Message</label>
+      <textarea id="message" required placeholder="How can we help?"></textarea>
+
+      <button type="submit" class="btn-primary">Send Message</button>
+    </form>
+  </section>
+
+  <footer class="footer">
+    <p>&copy; 2026 Westbrook City Band &mdash; <a href="contact.html">Contact Us</a></p>
+  </footer>
+
+  <script>
+    document.getElementById('contact-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const name    = document.getElementById('name').value.trim();
+      const email   = document.getElementById('email').value.trim();
+      const message = document.getElementById('message').value.trim();
+      const msgDiv  = document.getElementById('form-message');
+
+      if (!name || !email || !message) {
+        msgDiv.innerHTML = '<div class="alert alert-error">Please fill out all fields.</div>';
+        return;
+      }
+
+      // TODO: Replace with live Resend API call
+      console.log('Contact form:', { name, email, message });
+      msgDiv.innerHTML = '<div class="alert alert-success">Message sent! We\'ll be in touch soon.</div>';
+      this.reset();
+    });
+  </script>
+
+</body>
+</html>

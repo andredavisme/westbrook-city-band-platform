@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Member Dashboard — WCB</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase.js"></script>
+</head>
+<body>
+
+  <header class="header">
+    <div class="logo"><a href="../index.html"><img src="../assets/logo-placeholder.svg" alt="WCB Logo"></a></div>
+    <nav class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="schedule.html">Schedule</a>
+      <a href="documents.html">Documents</a>
+    </nav>
+    <button id="logout-btn" class="btn-primary">Log Out</button>
+  </header>
+
+  <section>
+    <h2 id="welcome-msg">Welcome back!</h2>
+    <div class="card" id="profile-card"><p>Loading profile...</p></div>
+    <h2>Announcements</h2>
+    <div id="announcements-container"><p>Loading announcements...</p></div>
+    <br>
+    <a href="schedule.html" class="btn-primary">View Schedule</a>
+    &nbsp;
+    <a href="documents.html" class="btn-primary">View Documents</a>
+  </section>
+
+  <footer class="footer">
+    <p>&copy; 2026 Westbrook City Band</p>
+  </footer>
+
+  <script>
+    window.addEventListener('load', async () => {
+      const user = await requireAuth();
+      if (!user) return;
+
+      const { data: profile } = await supabase.from('profiles').select('*').eq('email', user.email).single();
+      if (profile) {
+        document.getElementById('welcome-msg').textContent = `Welcome back, ${profile.full_name}!`;
+        document.getElementById('profile-card').innerHTML =
+          `<p><strong>Name:</strong> ${profile.full_name}</p>
+           <p><strong>Instrument:</strong> ${profile.instrument || 'N/A'}</p>`;
+      }
+
+      const { data: announcements } = await supabase
+        .from('announcements').select('*').order('created_at', { ascending: false }).limit(5);
+      const ac = document.getElementById('announcements-container');
+      ac.innerHTML = '';
+      (announcements || []).forEach(a => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `<h3>${a.title}</h3><p>${a.body}</p>`;
+        ac.appendChild(card);
+      });
+      if (!announcements?.length) ac.innerHTML = '<p>No announcements yet.</p>';
+
+      document.getElementById('logout-btn').addEventListener('click', async () => {
+        await supabase.auth.signOut();
+        window.location = '../index.html';
+      });
+    });
+  </script>
+
+</body>
+</html>

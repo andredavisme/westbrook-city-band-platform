@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Schedule — WCB Member Portal</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase.js"></script>
+</head>
+<body>
+
+  <header class="header">
+    <div class="logo"><a href="../index.html"><img src="../assets/logo-placeholder.svg" alt="WCB Logo"></a></div>
+    <nav class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="schedule.html">Schedule</a>
+      <a href="documents.html">Documents</a>
+    </nav>
+  </header>
+
+  <section>
+    <h2>Rehearsal &amp; Performance Schedule</h2>
+    <div id="schedule-container"><p>Loading schedule...</p></div>
+  </section>
+
+  <footer class="footer">
+    <p>&copy; 2026 Westbrook City Band</p>
+  </footer>
+
+  <script>
+    window.addEventListener('load', async () => {
+      await requireAuth();
+      const schedule = await getSchedule();
+      const container = document.getElementById('schedule-container');
+      container.innerHTML = '';
+      if (!schedule.length) { container.innerHTML = '<p>No schedule items yet.</p>'; return; }
+      schedule.forEach(item => {
+        const date = new Date(item.rehearsal_date).toLocaleDateString('en-US', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `<h3>${item.type || 'Rehearsal'}</h3><p><strong>${date}</strong> &mdash; ${item.location || ''}</p><p>${item.notes || ''}</p>`;
+        container.appendChild(card);
+      });
+    });
+  </script>
+
+</body>
+</html>

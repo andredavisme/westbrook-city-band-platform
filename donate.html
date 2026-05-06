@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Donate — Westbrook City Band</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase.js"></script>
+  <script src="https://www.paypal.com/sdk/js?client-id=YOUR_PAYPAL_CLIENT_ID"></script>
+  <script src="js/paypal.js"></script>
+</head>
+<body>
+
+  <header class="header">
+    <div class="logo"><a href="index.html"><img src="assets/logo-placeholder.svg" alt="WCB Logo"></a></div>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="events.html">Events</a>
+      <a href="media.html">Media</a>
+      <a href="donate.html">Donate</a>
+      <a href="store.html">Store</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+    <a href="login.html" class="btn-primary">Member Login</a>
+  </header>
+
+  <section>
+    <h2>Support Westbrook City Band</h2>
+    <p>Your donation helps us grow and serve the community.</p>
+    <div id="goals-container"><p>Loading fundraising goals...</p></div>
+  </section>
+
+  <section style="max-width:480px;">
+    <h2>Make a Donation</h2>
+    <label for="donate-amount">Amount ($)</label>
+    <input type="number" id="donate-amount" value="25" min="1" step="1">
+    <div id="paypal-donate-button"></div>
+  </section>
+
+  <footer class="footer">
+    <p>&copy; 2026 Westbrook City Band &mdash; <a href="contact.html">Contact Us</a></p>
+  </footer>
+
+  <script>
+    window.addEventListener('load', async () => {
+      const goals = await getFundraisingGoals();
+      const container = document.getElementById('goals-container');
+      container.innerHTML = '';
+      goals.forEach(goal => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        let progressHTML = '';
+        if (goal.target_amount) {
+          const pct = Math.min(100, ((goal.current_amount || 0) / goal.target_amount) * 100).toFixed(1);
+          progressHTML = `
+            <div class="progress-bar-container"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+            <p>$${(goal.current_amount||0).toLocaleString()} raised of $${goal.target_amount.toLocaleString()} goal</p>`;
+        } else {
+          progressHTML = '<p>Ongoing — every dollar counts!</p>';
+        }
+        card.innerHTML = `<h3>${goal.goal_name}</h3>${progressHTML}`;
+        container.appendChild(card);
+      });
+
+      const amount = parseFloat(document.getElementById('donate-amount').value) || 25;
+      initDonateButton(null, amount);
+    });
+  </script>
+
+</body>
+</html>

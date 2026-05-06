@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Store — Westbrook City Band</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase.js"></script>
+  <script src="https://www.paypal.com/sdk/js?client-id=YOUR_PAYPAL_CLIENT_ID"></script>
+  <script src="js/paypal.js"></script>
+</head>
+<body>
+
+  <header class="header">
+    <div class="logo"><a href="index.html"><img src="assets/logo-placeholder.svg" alt="WCB Logo"></a></div>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="events.html">Events</a>
+      <a href="media.html">Media</a>
+      <a href="donate.html">Donate</a>
+      <a href="store.html">Store</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+    <a href="login.html" class="btn-primary">Member Login</a>
+  </header>
+
+  <section>
+    <h2>WCB Store</h2>
+    <p>Support the band — wear your pride.</p>
+    <div class="cards-grid" id="store-items">
+
+      <div class="card">
+        <img src="assets/merch-placeholder.jpg" alt="WCB Embroidered Windbreaker" style="width:100%;border-radius:4px;margin-bottom:12px;">
+        <h3>WCB Embroidered Windbreaker</h3>
+        <p>$45.00</p>
+        <p style="color:#555;font-size:0.9rem;">Official WCB windbreaker with embroidered logo. Available while supplies last.</p>
+        <div id="paypal-btn-windbreaker" style="margin-top:12px;"></div>
+      </div>
+
+      <!-- Additional items to be confirmed by André Davis -->
+
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>&copy; 2026 Westbrook City Band &mdash; <a href="contact.html">Contact Us</a></p>
+  </footer>
+
+  <script>
+    window.addEventListener('load', () => {
+      initStoreButton('WCB Embroidered Windbreaker', 45.00, 'paypal-btn-windbreaker');
+    });
+  </script>
+
+</body>
+</html>

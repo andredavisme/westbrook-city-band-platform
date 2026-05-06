@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Events — Westbrook City Band</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase.js"></script>
+</head>
+<body>
+
+  <header class="header">
+    <div class="logo"><a href="index.html"><img src="assets/logo-placeholder.svg" alt="WCB Logo"></a></div>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="events.html">Events</a>
+      <a href="media.html">Media</a>
+      <a href="donate.html">Donate</a>
+      <a href="store.html">Store</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+    <a href="login.html" class="btn-primary">Member Login</a>
+  </header>
+
+  <section>
+    <h2>Upcoming Events</h2>
+    <div id="events-container"><p>Loading events...</p></div>
+  </section>
+
+  <footer class="footer">
+    <p>&copy; 2026 Westbrook City Band &mdash; <a href="contact.html">Contact Us</a></p>
+  </footer>
+
+  <script>
+    window.addEventListener('load', async () => {
+      const events = await getEvents();
+      const container = document.getElementById('events-container');
+      if (!events.length) {
+        container.innerHTML = '<p>No upcoming events. Check back soon!</p>';
+        return;
+      }
+      container.innerHTML = '';
+      events.forEach(ev => {
+        const date = new Date(ev.event_date).toLocaleDateString('en-US', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `<h3>${ev.name}</h3><p><strong>${date}</strong></p><p>${ev.location || ''}</p><p>${ev.description || ''}</p>`;
+        container.appendChild(card);
+      });
+    });
+  </script>
+
+</body>
+</html>

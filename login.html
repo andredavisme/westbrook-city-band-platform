@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — Westbrook City Band</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase.js"></script>
+</head>
+<body>
+
+  <header class="header">
+    <div class="logo"><a href="index.html"><img src="assets/logo-placeholder.svg" alt="WCB Logo"></a></div>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+    </nav>
+  </header>
+
+  <section style="max-width:440px;margin:60px auto;">
+    <h2>Member Login</h2>
+    <div id="login-message"></div>
+    <form id="login-form">
+      <label for="email">Email</label>
+      <input type="email" id="email" required placeholder="your@email.com">
+      <label for="password">Password</label>
+      <input type="password" id="password" required placeholder="Password">
+      <button type="submit" class="btn-primary" style="width:100%;">Log In</button>
+    </form>
+    <p style="margin-top:16px;color:#555;">Need access? <a href="contact.html">Contact admin</a></p>
+  </section>
+
+  <footer class="footer">
+    <p>&copy; 2026 Westbrook City Band</p>
+  </footer>
+
+  <script>
+    document.getElementById('login-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const email    = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const msgDiv   = document.getElementById('login-message');
+
+      if (!email || !password) {
+        msgDiv.innerHTML = '<div class="alert alert-error">Please enter email and password.</div>';
+        return;
+      }
+
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) {
+        msgDiv.innerHTML = '<div class="alert alert-error">Invalid email or password. Please try again.</div>';
+        return;
+      }
+
+      const user = data.user;
+      const { data: profile } = await supabase.from('profiles').select('role').eq('email', user.email).single();
+      if (profile?.role === 'admin') {
+        window.location = '/admin/dashboard.html';
+      } else {
+        window.location = '/portal/dashboard.html';
+      }
+    });
+  </script>
+
+</body>
+</html>

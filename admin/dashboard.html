@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — WCB</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase.js"></script>
+</head>
+<body>
+
+  <header class="header">
+    <div class="logo"><a href="../index.html"><img src="../assets/logo-placeholder.svg" alt="WCB Logo"></a></div>
+    <nav class="nav-links">
+      <a href="dashboard.html">Admin</a>
+      <a href="../portal/dashboard.html">Member Portal</a>
+    </nav>
+    <button id="logout-btn" class="btn-primary">Log Out</button>
+  </header>
+
+  <section>
+    <h2>Admin Dashboard</h2>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="events">Events</button>
+      <button class="tab-btn" data-tab="members">Members</button>
+      <button class="tab-btn" data-tab="documents">Documents</button>
+      <button class="tab-btn" data-tab="announcements">Announcements</button>
+      <button class="tab-btn" data-tab="analytics">Analytics</button>
+    </div>
+
+    <!-- EVENTS TAB -->
+    <div id="tab-events" class="tab-panel active">
+      <h3>Events</h3>
+      <table id="events-table"><thead><tr><th>Name</th><th>Date</th><th>Location</th><th>Actions</th></tr></thead><tbody></tbody></table>
+      <h3>Add / Edit Event</h3>
+      <form id="event-form">
+        <input type="hidden" id="event-id">
+        <label>Name <input type="text" id="ev-name" required></label>
+        <label>Date <input type="date" id="ev-date" required></label>
+        <label>Location <input type="text" id="ev-location"></label>
+        <label>Description <textarea id="ev-desc"></textarea></label>
+        <button type="submit" class="btn-primary">Save Event</button>
+      </form>
+    </div>
+
+    <!-- MEMBERS TAB -->
+    <div id="tab-members" class="tab-panel">
+      <h3>Members</h3>
+      <table id="members-table"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Instrument</th><th>Actions</th></tr></thead><tbody></tbody></table>
+    </div>
+
+    <!-- DOCUMENTS TAB -->
+    <div id="tab-documents" class="tab-panel">
+      <h3>Documents</h3>
+      <div id="doc-list"></div>
+      <h3>Upload Document</h3>
+      <form id="doc-form">
+        <label>Name <input type="text" id="doc-name" required></label>
+        <label>Category <input type="text" id="doc-category" placeholder="Sheet Music, Forms, etc."></label>
+        <label>File <input type="file" id="doc-file" required></label>
+        <button type="submit" class="btn-primary">Upload</button>
+      </form>
+    </div>
+
+    <!-- ANNOUNCEMENTS TAB -->
+    <div id="tab-announcements" class="tab-panel">
+      <h3>Announcements</h3>
+      <div id="ann-list"></div>
+      <h3>New Announcement</h3>
+      <form id="ann-form">
+        <input type="hidden" id="ann-id">
+        <label>Title <input type="text" id="ann-title" required></label>
+        <label>Body <textarea id="ann-body" required></textarea></label>
+        <button type="submit" class="btn-primary">Post</button>
+      </form>
+    </div>
+
+    <!-- ANALYTICS TAB -->
+    <div id="tab-analytics" class="tab-panel">
+      <h3>Analytics</h3>
+      <div id="analytics-container"><p>Loading...</p></div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>&copy; 2026 Westbrook City Band</p>
+  </footer>
+
+  <script>
+    // Tab switching
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    window.addEventListener('load', async () => {
+      const user = await requireAuth();
+      if (!user) return;
+      const { data: profile } = await supabase.from('profiles').select('role').eq('email', user.email).single();
+      if (profile?.role !== 'admin') { window.location = '../portal/dashboard.html'; return; }
+
+      // Load events
+      async function loadEvents() {
+        const events = await getEvents();
+        const tbody = document.querySelector('#events-table tbody');
+        tbody.innerHTML = '';
+        events.forEach(ev => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td>${ev.name}</td><td>${ev.event_date}</td><td>${ev.location||''}</td>
+            <td>
+              <button onclick="editEvent('${ev.id}','${ev.name}','${ev.event_date}','${ev.location||''}','${ev.description||''}')">Edit</button>
+              <button onclick="deleteEvent('${ev.id}')">Delete</button>
+            </td>`;
+          tbody.appendChild(tr);
+        });
+      }
+      loadEvents();
+
+      // Event form submit
+      document.getElementById('event-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        const id   = document.getElementById('event-id').value;
+        const data = {
+          name: document.getElementById('ev-name').value,
+          event_date: document.getElementById('ev-date').value,
+          location: document.getElementById('ev-location').value,
+          description: document.getElementById('ev-desc').value
+        };
+        if (id) {
+          await supabase.from('events').update(data).eq('id', id);
+        } else {
+          await supabase.from('events').insert([data]);
+        }
+        document.getElementById('event-form').reset();
+        document.getElementById('event-id').value = '';
+        loadEvents();
+      });
+
+      window.editEvent = (id, name, date, loc, desc) => {
+        document.getElementById('event-id').value = id;
+        document.getElementById('ev-name').value = name;
+        document.getElementById('ev-date').value = date;
+        document.getElementById('ev-location').value = loc;
+        document.getElementById('ev-desc').value = desc;
+      };
+      window.deleteEvent = async (id) => {
+        if (!confirm('Delete this event?')) return;
+        await supabase.from('events').delete().eq('id', id);
+        loadEvents();
+      };
+
+      // Load members
+      async function loadMembers() {
+        const profiles = await getProfiles();
+        const tbody = document.querySelector('#members-table tbody');
+        tbody.innerHTML = '';
+        profiles.forEach(p => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td>${p.full_name}</td><td>${p.email}</td><td>${p.role}</td><td>${p.instrument||''}</td>
+            <td><button onclick="deleteMember('${p.id}')">Remove</button></td>`;
+          tbody.appendChild(tr);
+        });
+      }
+      loadMembers();
+      window.deleteMember = async (id) => {
+        if (!confirm('Remove this member?')) return;
+        await supabase.from('profiles').delete().eq('id', id);
+        loadMembers();
+      };
+
+      // Load announcements
+      async function loadAnnouncements() {
+        const { data } = await supabase.from('announcements').select('*').order('created_at', { ascending: false });
+        const list = document.getElementById('ann-list');
+        list.innerHTML = '';
+        (data||[]).forEach(a => {
+          const d = document.createElement('div');
+          d.className = 'card';
+          d.innerHTML = `<strong>${a.title}</strong><p>${a.body}</p><button onclick="deleteAnn('${a.id}')">Delete</button>`;
+          list.appendChild(d);
+        });
+      }
+      loadAnnouncements();
+
+      document.getElementById('ann-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        await supabase.from('announcements').insert([{
+          title: document.getElementById('ann-title').value,
+          body: document.getElementById('ann-body').value,
+          created_at: new Date().toISOString()
+        }]);
+        document.getElementById('ann-form').reset();
+        loadAnnouncements();
+      });
+      window.deleteAnn = async (id) => {
+        if (!confirm('Delete announcement?')) return;
+        await supabase.from('announcements').delete().eq('id', id);
+        loadAnnouncements();
+      };
+
+      // Analytics
+      const { count: memberCount } = await supabase.from('profiles').select('*', { count:'exact', head:true });
+      const { data: donations } = await supabase.from('donations').select('amount');
+      const totalDonations = (donations||[]).reduce((s,d) => s + parseFloat(d.amount||0), 0);
+      document.getElementById('analytics-container').innerHTML =
+        `<div class="card"><p><strong>Total Members:</strong> ${memberCount||0}</p>
+         <p><strong>Total Donations:</strong> $${totalDonations.toFixed(2)}</p></div>`;
+
+      document.getElementById('logout-btn').addEventListener('click', async () => {
+        await supabase.auth.signOut();
+        window.location = '../index.html';
+      });
+    });
+  </script>
+
+</body>
+</html>

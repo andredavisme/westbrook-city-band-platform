@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Training Guide — Westbrook City Band Platform</title>
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+
+  <header class="header">
+    <div class="logo"><a href="../index.html"><img src="../assets/logo-placeholder.svg" alt="WCB Logo"></a></div>
+    <nav class="nav-links">
+      <a href="../index.html">Public Site</a>
+      <a href="../admin/dashboard.html">Admin</a>
+    </nav>
+  </header>
+
+  <section style="max-width:800px;margin:0 auto;">
+    <h2>Platform Training Guide</h2>
+    <p>Everything you need to manage Westbrook City Band online.</p>
+
+    <nav style="margin:24px 0;">
+      <ol>
+        <li><a href="#login">Logging In</a></li>
+        <li><a href="#events">Managing Events</a></li>
+        <li><a href="#members">Managing Members</a></li>
+        <li><a href="#documents">Uploading Documents</a></li>
+        <li><a href="#announcements">Posting Announcements</a></li>
+        <li><a href="#donations">Processing Donations</a></li>
+        <li><a href="#store">Updating the Store</a></li>
+        <li><a href="#troubleshooting">Troubleshooting</a></li>
+      </ol>
+    </nav>
+
+    <h3 id="login">1. Logging In</h3>
+    <p>Go to <code>/login.html</code>. Enter your admin email and password. You will be redirected to the Admin Dashboard automatically.</p>
+
+    <h3 id="events">2. Managing Events</h3>
+    <p>From the Admin Dashboard, click the <strong>Events</strong> tab. Fill in the event name, date, location, and description, then click <strong>Save Event</strong>. Events will appear live on the public <code>events.html</code> page immediately.</p>
+
+    <h3 id="members">3. Managing Members</h3>
+    <p>Click the <strong>Members</strong> tab to view all registered members. To add a member, create their account via the Supabase Auth dashboard, then ensure a matching row exists in the <code>profiles</code> table with the correct role.</p>
+
+    <h3 id="documents">4. Uploading Documents</h3>
+    <p>Click the <strong>Documents</strong> tab. Choose a file, give it a name and category (e.g., "Sheet Music"), then click <strong>Upload</strong>. Members will see a download link in their portal.</p>
+
+    <h3 id="announcements">5. Posting Announcements</h3>
+    <p>Click the <strong>Announcements</strong> tab. Enter a title and body, then click <strong>Post</strong>. Announcements appear on member dashboards immediately.</p>
+
+    <h3 id="donations">6. Processing Donations</h3>
+    <p>Donations are processed automatically via PayPal on <code>donate.html</code>. After payment, they are recorded in the Supabase <code>donations</code> table and reflected in the fundraising progress bars.</p>
+
+    <h3 id="store">7. Updating the Store</h3>
+    <p>To add or update store items, edit the <code>store.html</code> file — add a new product card following the existing pattern and call <code>initStoreButton()</code> with the item name, price, and container ID.</p>
+
+    <h3 id="troubleshooting">8. Troubleshooting</h3>
+    <ul>
+      <li><strong>Can't log in?</strong> Check your Supabase Auth dashboard to confirm the account exists.</li>
+      <li><strong>Events not showing?</strong> Confirm the <code>events</code> table has rows and RLS policies allow public read.</li>
+      <li><strong>PayPal not loading?</strong> Confirm the PayPal Client ID is set in <code>donate.html</code> and <code>store.html</code>.</li>
+    </ul>
+
+    <br>
+    <div class="card">
+      <p><strong>Questions?</strong> Contact Seun Oluwole &mdash; <a href="mailto:seunoluwole8@gmail.com">seunoluwole8@gmail.com</a> | 207 Analytix</p>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>&copy; 2026 Westbrook City Band &mdash; <a href="../contact.html">Contact Us</a></p>
+  </footer>
+
+</body>
+</html>

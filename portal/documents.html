@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Documents — WCB Member Portal</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase.js"></script>
+</head>
+<body>
+
+  <header class="header">
+    <div class="logo"><a href="../index.html"><img src="../assets/logo-placeholder.svg" alt="WCB Logo"></a></div>
+    <nav class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="schedule.html">Schedule</a>
+      <a href="documents.html">Documents</a>
+    </nav>
+  </header>
+
+  <section>
+    <h2>Member Documents</h2>
+    <p>Sheet music, forms, and resources.</p>
+    <div id="documents-container"><p>Loading documents...</p></div>
+  </section>
+
+  <footer class="footer">
+    <p>&copy; 2026 Westbrook City Band</p>
+  </footer>
+
+  <script>
+    window.addEventListener('load', async () => {
+      await requireAuth();
+      const docs = await getDocuments();
+      const container = document.getElementById('documents-container');
+      container.innerHTML = '';
+      if (!docs.length) { container.innerHTML = '<p>No documents available yet.</p>'; return; }
+      docs.forEach(doc => {
+        const row = document.createElement('div');
+        row.className = 'card';
+        row.innerHTML = `<strong>${doc.name}</strong> <span style="color:#888;">(${doc.category || 'General'})</span> &nbsp; <a href="${doc.url}" target="_blank" class="btn-primary" style="padding:6px 14px;font-size:0.85rem;">Download</a>`;
+        container.appendChild(row);
+      });
+    });
+  </script>
+
+</body>
+</html>
